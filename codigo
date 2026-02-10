@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Previsional Principal | Finanzas en Pareja</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --principal-orange: #FF6B35;
+            --principal-blue: #004E89;
+            --principal-light-blue: #1A659E;
+            --principal-dark: #2C3E50;
+            --principal-light: #F8F9FA;
+            --principal-gray: #6C757D;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #004E89 0%, #1A659E 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: var(--principal-blue);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: var(--principal-orange);
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: var(--principal-blue);
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--principal-orange);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--principal-dark);
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--principal-orange);
+        }
+
+        .form-section {
+            background: var(--principal-light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-section h3 {
+            color: var(--principal-blue);
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: var(--principal-orange);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--principal-blue);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #003d6b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 78, 137, 0.3);
+        }
+
+        #reporteContainer {
+            display: none;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, var(--principal-blue) 0%, var(--principal-light-blue) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .summary-card h3 {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .summary-card .value {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .summary-card .label {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .summary-card.orange {
+            background: linear-gradient(135deg, var(--principal-orange) 0%, #ff8555 100%);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table th {
+            background: var(--principal-blue);
+            color: white;
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover {
+            background: var(--principal-light);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 30px 0;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border-color: var(--principal-blue);
+            color: #004E89;
+        }
+
+        .alert-warning {
+            background: #fff3e0;
+            border-color: var(--principal-orange);
+            color: #e65100;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .recommendation {
+            background: linear-gradient(to right, var(--principal-orange), #ff8555);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .recommendation h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+
+        .recommendation ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .recommendation li {
+            padding: 10px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .recommendation li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        .footer-info {
+            background: var(--principal-light);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+            font-size: 0.85em;
+            color: var(--principal-gray);
+            text-align: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            background: none;
+            border: none;
+            color: var(--principal-gray);
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--principal-orange);
+            border-bottom-color: var(--principal-orange);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .print-only {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block;
+            }
+
+            .card {
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+
+            .main-grid {
+                display: block;
+            }
+        }
+
+        .logo-principal {
+            height: 50px;
+            margin-bottom: 15px;
+        }
+
+        .value-highlight {
+            color: var(--principal-orange);
+            font-weight: 700;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-box {
+            background: #f0f7ff;
+            border-left: 4px solid var(--principal-blue);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .info-box strong {
+            color: var(--principal-blue);
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(to right, var(--principal-orange), #ff8555);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            transition: width 1s ease;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--principal-blue);
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--principal-orange);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Calculadora Previsional Principal</h1>
+            <p class="subtitle">Finanzas en Pareja - Asesoría Personalizada</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Panel de Configuración -->
+            <div class="card no-print">
+                <h2>Datos del Cliente</h2>
+                
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="nombreCliente" placeholder="Juan Pérez González">
+                </div>
+
+                <div class="form-group">
+                    <label>Edad Actual</label>
+                    <input type="number" id="edadActual" value="45" min="18" max="70">
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha de Inicio Laboral</label>
+                    <input type="date" id="fechaInicio">
+                </div>
+
+                <div class="form-section">
+                    <h3>Datos Laborales</h3>
+                    
+                    <div class="form-group">
+                        <label>Salario Base de Cotización Actual</label>
+                        <input type="number" id="salarioActual" value="30000" step="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Semanas Cotizadas</label>
+                        <input type="number" id="semanasCotizadas" value="1000">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Promedio Salarial (últimos 5 años)</label>
+                        <input type="number" id="promedioSalarial" value="25000" step="100">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Configuración de Ley</h3>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="esLey73" checked>
+                        <label for="esLey73">¿Es elegible para Ley 73?</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="mostrarLey97" checked>
+                        <label for="mostrarLey97">Mostrar escenario Ley 97</label>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="incluirModalidad40" checked>
+                        <label for="incluirModalidad40">Incluir análisis Modalidad 40</label>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Datos Económicos (Editables)</h3>
+                    
+                    <div class="form-group">
+                        <label>UMA Diario 2026</label>
+                        <input type="number" id="umaDiario" value="117.31" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tasa de Rendimiento Real (%)</label>
+                        <input type="number" id="tasaRendimiento" value="4.89" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Inflación Anual Estimada (%)</label>
+                        <input type="number" id="inflacion" value="4.0" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Esperanza de Vida (años)</label>
+                        <input type="number" id="esperanzaVida" value="85">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Asignaciones Familiares (Ley 73)</h3>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="tieneConyuge" checked>
+                        <label for="tieneConyuge">¿Tiene cónyuge? (15%)</label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Número de Hijos Dependientes</label>
+                        <input type="number" id="numeroHijos" value="0" min="0" max="5">
+                        <small style="color: #6C757D;">Cada hijo suma 10% (máx. 2 hijos)</small>
+                    </div>
+                </div>
+
+                <div class="form-section" id="modalidad40Config" style="display: none;">
+                    <h3>Configuración Modalidad 40</h3>
+                    
+                    <div class="form-group">
+                        <label>Edad en que dejará de trabajar</label>
+                        <input type="number" id="edadDejaTrabajar" value="55" min="18" max="65">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Años que pagará Modalidad 40</label>
+                        <input type="number" id="aniosPagarMod40" value="5" min="1" max="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label>UMAs para cotizar (máx. 25)</label>
+                        <input type="number" id="umasMod40" value="25" min="1" max="25" step="0.1">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Ahorro Voluntario</h3>
+                    
+                    <div class="form-group">
+                        <label>Saldo Actual en Afore</label>
+                        <input type="number" id="saldoAfore" value="200000" step="1000">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Aportación Voluntaria Mensual</label>
+                        <input type="number" id="aportacionVoluntaria" value="1000" step="100">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="generarReporte()">
+                    🚀 Generar Reporte Previsional
+                </button>
+
+                <button class="btn btn-secondary" onclick="exportarPDF()">
+                    📄 Exportar a PDF
+                </button>
+            </div>
+
+            <!-- Área de Reporte -->
+            <div id="reporteContainer">
+                <div class="card" id="reporteContent">
+                    <!-- El reporte se genera aquí dinámicamente -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let datosCliente = {};
+        let chartInstances = {};
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            // Establecer fecha de inicio por defecto
+            const fechaDefecto = new Date();
+            fechaDefecto.setFullYear(fechaDefecto.getFullYear() - 20);
+            document.getElementById('fechaInicio').value = fechaDefecto.toISOString().split('T')[0];
+            
+            // Mostrar/ocultar configuración de Modalidad 40
+            document.getElementById('incluirModalidad40').addEventListener('change', function() {
+                document.getElementById('modalidad40Config').style.display = this.checked ? 'block' : 'none';
+            });
+            
+            // Mostrar config si está checado por defecto
+            if (document.getElementById('incluirModalidad40').checked) {
+                document.getElementById('modalidad40Config').style.display = 'block';
+            }
+        });
+
+        // Función principal para generar el reporte
+        function generarReporte() {
+            // Recopilar datos
+            recopilarDatos();
+            
+            // Calcular proyecciones
+            const resultados = calcularProyecciones();
+            
+            // Generar HTML del reporte
+            generarHTMLReporte(resultados);
+            
+            // Mostrar reporte
+            document.getElementById('reporteContainer').style.display = 'block';
+            
+            // Scroll al reporte
+            document.getElementById('reporteContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function recopilarDatos() {
+            datosCliente = {
+                nombre: document.getElementById('nombreCliente').value || 'Cliente',
+                edad: parseInt(document.getElementById('edadActual').value),
+                fechaInicio: document.getElementById('fechaInicio').value,
+                salarioActual: parseFloat(document.getElementById('salarioActual').value),
+                semanasCotizadas: parseInt(document.getElementById('semanasCotizadas').value),
+                promedioSalarial: parseFloat(document.getElementById('promedioSalarial').value),
+                esLey73: document.getElementById('esLey73').checked,
+                mostrarLey97: document.getElementById('mostrarLey97').checked,
+                incluirModalidad40: document.getElementById('incluirModalidad40').checked,
+                umaDiario: parseFloat(document.getElementById('umaDiario').value),
+                umaMensual: parseFloat(document.getElementById('umaDiario').value) * 30.4, // Conversión a mensual
+                tasaRendimiento: parseFloat(document.getElementById('tasaRendimiento').value) / 100,
+                inflacion: parseFloat(document.getElementById('inflacion').value) / 100,
+                esperanzaVida: parseInt(document.getElementById('esperanzaVida').value),
+                saldoAfore: parseFloat(document.getElementById('saldoAfore').value),
+                aportacionVoluntaria: parseFloat(document.getElementById('aportacionVoluntaria').value),
+                // Asignaciones familiares
+                tieneConyuge: document.getElementById('tieneConyuge').checked,
+                numeroHijos: parseInt(document.getElementById('numeroHijos').value),
+                // Modalidad 40
+                edadDejaTrabajar: parseInt(document.getElementById('edadDejaTrabajar').value),
+                aniosPagarMod40: parseInt(document.getElementById('aniosPagarMod40').value),
+                umasMod40: parseFloat(document.getElementById('umasMod40').value)
+            };
+        }
+
+        function calcularProyecciones() {
+            const resultados = {
+                resumenEjecutivo: calcularResumenEjecutivo(),
+                ley73: datosCliente.esLey73 ? calcularLey73() : null,
+                ley97: calcularLey97(),
+                modalidad40: datosCliente.incluirModalidad40 && datosCliente.esLey73 ? calcularModalidad40() : null,
+                conservacionDerechos: datosCliente.esLey73 ? calcularConservacionDerechos() : null,
+                continuacionVoluntaria: datosCliente.esLey73 ? calcularContinuacionVoluntaria() : null,
+                recomendaciones: generarRecomendaciones()
+            };
+            
+            return resultados;
+        }
+
+        function calcularResumenEjecutivo() {
+            const edadRetiro = 65;
+            const añosFaltantes = edadRetiro - datosCliente.edad;
+            const semanasFaltantes = añosFaltantes * 52;
+            
+            return {
+                edadRetiro: edadRetiro,
+                añosFaltantes: añosFaltantes,
+                semanasCotizadas: datosCliente.semanasCotizadas,
+                semanasFaltantes: semanasFaltantes,
+                añosLaborales: Math.floor(datosCliente.semanasCotizadas / 52),
+                tasaReemplazo: 0 // Se calculará según la ley
+            };
+        }
+
+        function calcularLey73() {
+            const semanas = datosCliente.semanasCotizadas;
+            const salarioPromedio = datosCliente.promedioSalarial;
+            const umaMensual = datosCliente.umaMensual;
+            
+            // Calcular porcentaje de pensión según tabla Ley 73
+            let porcentajePension = 0;
+            if (semanas >= 500 && semanas < 524) {
+                porcentajePension = 0.80;
+            } else if (semanas >= 524) {
+                const semanasExtra = semanas - 500;
+                const incrementoSemanal = 0.0124; // 1.24% adicional por cada 52 semanas
+                const incrementoTotal = Math.floor(semanasExtra / 52) * incrementoSemanal;
+                porcentajePension = 0.80 + incrementoTotal;
+                porcentajePension = Math.min(porcentajePension, 1.0); // Máximo 100%
+            }
+            
+            const pensionMensual60 = salarioPromedio * porcentajePension;
+            const pensionMensual65 = salarioPromedio * Math.min(porcentajePension * 1.10, 1.0);
+            
+            // Calcular asignaciones familiares configurables
+            let porcentajeAsignacion = 0;
+            if (datosCliente.tieneConyuge) {
+                porcentajeAsignacion += 0.15; // 15% por cónyuge
+            }
+            // Cada hijo suma 10%, máximo 2 hijos (20%)
+            const hijosContabilizados = Math.min(datosCliente.numeroHijos, 2);
+            porcentajeAsignacion += hijosContabilizados * 0.10;
+            
+            const asignacionFamiliar = pensionMensual65 * porcentajeAsignacion;
+            const pensionConAsignacion = pensionMensual65 + asignacionFamiliar;
+            
+            const proyecciones = [];
+            for (let edad = 60; edad <= 65; edad++) {
+                const factorEdad = (edad - 60) * 0.05 + 1; // 5% más por cada año
+                const pensionEdad = pensionMensual60 * factorEdad;
+                const asignacionEdad = pensionEdad * porcentajeAsignacion;
+                proyecciones.push({
+                    edad: edad,
+                    pension: pensionEdad,
+                    tasaReemplazo: (pensionEdad / datosCliente.salarioActual * 100).toFixed(2),
+                    asignacionFamiliar: asignacionEdad.toFixed(2),
+                    pensionTotal: pensionEdad + asignacionEdad
+                });
+            }
+            
+            return {
+                cumpleRequisitos: semanas >= 500,
+                semanasFaltantes: Math.max(0, 500 - semanas),
+                porcentajePension: (porcentajePension * 100).toFixed(2),
+                pensionMensual60: pensionMensual60,
+                pensionMensual65: pensionMensual65,
+                asignacionFamiliar: asignacionFamiliar,
+                porcentajeAsignacion: (porcentajeAsignacion * 100).toFixed(0),
+                pensionTotal: pensionConAsignacion,
+                tasaReemplazo: (pensionConAsignacion / datosCliente.salarioActual * 100).toFixed(2),
+                proyecciones: proyecciones,
+                detalleAsignaciones: {
+                    conyuge: datosCliente.tieneConyuge,
+                    hijos: hijosContabilizados
+                }
+            };
+        }
+
+        function calcularLey97() {
+            const edadRetiro = 65;
+            const añosFaltantes = edadRetiro - datosCliente.edad;
+            const mesesFaltantes = añosFaltantes * 12;
+            
+            // Calcular saldo futuro
+            const tasaMensual = datosCliente.tasaRendimiento / 12;
+            const aportacionMensualObligatoria = datosCliente.salarioActual * 0.1175; // 11.75% total
+            const aportacionTotal = aportacionMensualObligatoria + datosCliente.aportacionVoluntaria;
+            
+            // Fórmula de valor futuro de anualidad
+            let saldoFuturo = datosCliente.saldoAfore * Math.pow(1 + tasaMensual, mesesFaltantes);
+            if (aportacionTotal > 0) {
+                saldoFuturo += aportacionTotal * ((Math.pow(1 + tasaMensual, mesesFaltantes) - 1) / tasaMensual);
+            }
+            
+            // Calcular pensión mensual (renta vitalicia)
+            const añosEsperados = datosCliente.esperanzaVida - edadRetiro;
+            const mesesPension = añosEsperados * 12;
+            const pensionMensual = (saldoFuturo * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -mesesPension));
+            
+            const proyecciones = [];
+            for (let edad = 60; edad <= 65; edad++) {
+                const añosHastaEdad = edad - datosCliente.edad;
+                const mesesHastaEdad = añosHastaEdad * 12;
+                
+                let saldoEdad = datosCliente.saldoAfore * Math.pow(1 + tasaMensual, mesesHastaEdad);
+                if (aportacionTotal > 0) {
+                    saldoEdad += aportacionTotal * ((Math.pow(1 + tasaMensual, mesesHastaEdad) - 1) / tasaMensual);
+                }
+                
+                const mesesPensionEdad = (datosCliente.esperanzaVida - edad) * 12;
+                const pensionEdad = (saldoEdad * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -mesesPensionEdad));
+                
+                proyecciones.push({
+                    edad: edad,
+                    saldoAcumulado: saldoEdad,
+                    pensionMensual: pensionEdad,
+                    tasaReemplazo: (pensionEdad / datosCliente.salarioActual * 100).toFixed(2)
+                });
+            }
+            
+            return {
+                cumpleRequisitos: datosCliente.semanasCotizadas >= 1250 || (añosFaltantes * 52 + datosCliente.semanasCotizadas >= 1250),
+                semanasFaltantes: Math.max(0, 1250 - datosCliente.semanasCotizadas),
+                saldoActual: datosCliente.saldoAfore,
+                saldoFuturo: saldoFuturo,
+                pensionMensual: pensionMensual,
+                tasaReemplazo: (pensionMensual / datosCliente.salarioActual * 100).toFixed(2),
+                aportacionMensual: aportacionTotal,
+                añosAhorro: añosFaltantes,
+                proyecciones: proyecciones
+            };
+        }
+
+        function calcularModalidad40() {
+            const edadActual = datosCliente.edad;
+            const edadDejaTrabajar = datosCliente.edadDejaTrabajar;
+            const aniosPagarMod40 = datosCliente.aniosPagarMod40;
+            const umasMod40 = datosCliente.umasMod40;
+            const umaDiarioActual = datosCliente.umaDiario;
+            const inflacion = datosCliente.inflacion;
+            
+            // Años hasta dejar de trabajar
+            const añosHastaDejarTrabajar = edadDejaTrabajar - edadActual;
+            
+            // UMA al momento de iniciar Modalidad 40 (ajustada por inflación)
+            const umaDiarioFuturo = umaDiarioActual * Math.pow(1 + inflacion, añosHastaDejarTrabajar);
+            const umaMensualFuturo = umaDiarioFuturo * 30.4;
+            
+            // Salario base para Modalidad 40
+            const salarioBaseMod40 = umaDiarioFuturo * 30.4 * umasMod40;
+            
+            // Costo mensual de Modalidad 40 (11.166% es el porcentaje aproximado)
+            // Fórmula real: Salario Base * 11.166%
+            const porcentajeCuota = 0.11166;
+            
+            // Array para guardar los costos anuales con inflación
+            let costosPorAño = [];
+            let costoTotal = 0;
+            
+            for (let año = 0; año < aniosPagarMod40; año++) {
+                const umaAjustada = umaDiarioFuturo * Math.pow(1 + inflacion, año);
+                const salarioAjustado = umaAjustada * 30.4 * umasMod40;
+                const cuotaMensual = salarioAjustado * porcentajeCuota;
+                const cuotaAnual = cuotaMensual * 12;
+                
+                costosPorAño.push({
+                    año: año + 1,
+                    umasDiarias: umaAjustada.toFixed(2),
+                    salarioBase: salarioAjustado,
+                    cuotaMensual: cuotaMensual,
+                    cuotaAnual: cuotaAnual
+                });
+                
+                costoTotal += cuotaAnual;
+            }
+            
+            // Semanas que se agregarán
+            const semanasActuales = datosCliente.semanasCotizadas;
+            const semanasAdicionales = aniosPagarMod40 * 52;
+            const semanasTotales = semanasActuales + semanasAdicionales;
+            
+            // Calcular pensión sin Modalidad 40
+            const salarioPromedioActual = datosCliente.promedioSalarial;
+            let porcentajeSinMod40 = 0.80;
+            if (semanasActuales >= 500) {
+                const semanasExtra = semanasActuales - 500;
+                porcentajeSinMod40 += Math.floor(semanasExtra / 52) * 0.0124;
+                porcentajeSinMod40 = Math.min(porcentajeSinMod40, 1.0);
+            }
+            const pensionSinModalidad = salarioPromedioActual * porcentajeSinMod40;
+            
+            // Calcular pensión con Modalidad 40
+            // El promedio se calcula con los últimos 5 años (260 semanas)
+            // Si paga 5 años de Mod40, esos 5 años (260 semanas) serán su nuevo promedio
+            const nuevoPromedio = salarioBaseMod40;
+            
+            let porcentajeConMod40 = 0.80;
+            if (semanasTotales >= 500) {
+                const semanasExtra = semanasTotales - 500;
+                porcentajeConMod40 += Math.floor(semanasExtra / 52) * 0.0124;
+                porcentajeConMod40 = Math.min(porcentajeConMod40, 1.0);
+            }
+            const pensionConModalidad = nuevoPromedio * porcentajeConMod40;
+            
+            // Diferencia mensual
+            const diferenciaMensual = pensionConModalidad - pensionSinModalidad;
+            const diferenciaAnual = diferenciaMensual * 12;
+            
+            // Años para recuperar inversión
+            const añosRecuperacion = diferenciaAnual > 0 ? costoTotal / diferenciaAnual : 999;
+            
+            // Beneficio vitalicio (hasta esperanza de vida)
+            const edadRetiro = 65;
+            const añosDeVidaDespuesRetiro = datosCliente.esperanzaVida - edadRetiro;
+            const beneficioVitalicio = diferenciaMensual * 12 * añosDeVidaDespuesRetiro;
+            
+            // ROI
+            const roi = ((beneficioVitalicio / costoTotal) - 1) * 100;
+            
+            // Escenarios con diferentes UMAs
+            const escenarios = [
+                {
+                    nombre: 'Conservador (10 UMAs)',
+                    umas: 10,
+                    descripcion: 'Menor inversión, menor beneficio'
+                },
+                {
+                    nombre: 'Moderado (17 UMAs)',
+                    umas: 17,
+                    descripcion: 'Balance entre inversión y beneficio'
+                },
+                {
+                    nombre: 'Agresivo (25 UMAs)',
+                    umas: 25,
+                    descripcion: 'Máxima inversión, máximo beneficio'
+                }
+            ];
+            
+            const escenariosDetallados = escenarios.map(esc => {
+                const salarioBaseEsc = umaDiarioFuturo * 30.4 * esc.umas;
+                let costoTotalEsc = 0;
+                
+                for (let año = 0; año < aniosPagarMod40; año++) {
+                    const umaAjustada = umaDiarioFuturo * Math.pow(1 + inflacion, año);
+                    const salarioAjustado = umaAjustada * 30.4 * esc.umas;
+                    const cuotaMensual = salarioAjustado * porcentajeCuota;
+                    costoTotalEsc += cuotaMensual * 12;
+                }
+                
+                const pensionConEsc = salarioBaseEsc * porcentajeConMod40;
+                const diferenciaEsc = pensionConEsc - pensionSinModalidad;
+                const beneficioVitalicioEsc = diferenciaEsc * 12 * añosDeVidaDespuesRetiro;
+                const roiEsc = ((beneficioVitalicioEsc / costoTotalEsc) - 1) * 100;
+                
+                return {
+                    nombre: esc.nombre,
+                    descripcion: esc.descripcion,
+                    umas: esc.umas,
+                    salarioBase: salarioBaseEsc,
+                    costo: costoTotalEsc,
+                    pension: pensionConEsc,
+                    diferenciaMensual: diferenciaEsc,
+                    beneficioVitalicio: beneficioVitalicioEsc,
+                    roi: roiEsc,
+                    añosRecuperacion: diferenciaEsc * 12 > 0 ? costoTotalEsc / (diferenciaEsc * 12) : 999
+                };
+            });
+            
+            return {
+                esRecomendable: añosRecuperacion < 10 && edadActual < 60 && roi > 0,
+                edadActual: edadActual,
+                edadDejaTrabajar: edadDejaTrabajar,
+                añosHastaDejarTrabajar: añosHastaDejarTrabajar,
+                semanasActuales: semanasActuales,
+                semanasAdicionales: semanasAdicionales,
+                semanasTotales: semanasTotales,
+                aniosPagarMod40: aniosPagarMod40,
+                umasMod40: umasMod40,
+                umaDiarioActual: umaDiarioActual,
+                umaDiarioFuturo: umaDiarioFuturo,
+                salarioBaseMod40: salarioBaseMod40,
+                costosPorAño: costosPorAño,
+                costoTotal: costoTotal,
+                pensionSinModalidad: pensionSinModalidad,
+                pensionConModalidad: pensionConModalidad,
+                diferenciaMensual: diferenciaMensual,
+                añosRecuperacion: añosRecuperacion,
+                beneficioVitalicio: beneficioVitalicio,
+                roi: roi,
+                escenarios: escenariosDetallados
+            };
+        }
+
+        function calcularConservacionDerechos() {
+            const semanas = datosCliente.semanasCotizadas;
+            const cuartaParte = Math.floor(semanas / 4);
+            const añosConservacion = cuartaParte / 52;
+            const edadLimite = datosCliente.edad + añosConservacion;
+            
+            return {
+                semanasCotizadas: semanas,
+                semanasConservacion: cuartaParte,
+                añosConservacion: añosConservacion.toFixed(1),
+                edadActual: datosCliente.edad,
+                edadLimite: Math.floor(edadLimite),
+                cumpleMinimo: semanas >= 250,
+                mensaje: semanas >= 250 
+                    ? `Tienes ${añosConservacion.toFixed(1)} años de conservación de derechos` 
+                    : `Necesitas ${250 - semanas} semanas más para conservar derechos`
+            };
+        }
+
+        function calcularContinuacionVoluntaria() {
+            const semanasActuales = datosCliente.semanasCotizadas;
+            const semanasNecesarias = 1300; // Objetivo para buena pensión
+            const semanasFaltantes = Math.max(0, semanasNecesarias - semanasActuales);
+            const añosFaltantes = semanasFaltantes / 52;
+            
+            const cuotaSemanal = datosCliente.salarioActual * 0.114 / 4.33;
+            const costoMensual = cuotaSemanal * 4.33;
+            const costoTotal = costoMensual * (añosFaltantes * 12);
+            
+            return {
+                esAplicable: semanasActuales >= 52 && datosCliente.edad < 60,
+                semanasActuales: semanasActuales,
+                semanasObjetivo: semanasNecesarias,
+                semanasFaltantes: semanasFaltantes,
+                añosFaltantes: añosFaltantes.toFixed(1),
+                cuotaMensual: costoMensual,
+                costoTotal: costoTotal,
+                beneficioEstimado: datosCliente.salarioActual * 0.90
+            };
+        }
+
+        function generarRecomendaciones() {
+            const recomendaciones = [];
+            
+            // Recomendación principal
+            if (datosCliente.esLey73 && datosCliente.semanasCotizadas >= 500) {
+                recomendaciones.push({
+                    tipo: 'success',
+                    titulo: 'Recomendación Principal',
+                    mensaje: 'Con tus semanas cotizadas, te recomendamos pensionarte bajo Ley 73 para obtener una pensión vitalicia garantizada.'
+                });
+            } else if (datosCliente.semanasCotizadas < 1250) {
+                recomendaciones.push({
+                    tipo: 'warning',
+                    titulo: 'Acción Requerida',
+                    mensaje: `Necesitas ${1250 - datosCliente.semanasCotizadas} semanas más para cumplir el mínimo de Ley 97. Considera la Continuación Voluntaria.`
+                });
+            }
+            
+            // Ahorro voluntario
+            if (datosCliente.aportacionVoluntaria < datosCliente.salarioActual * 0.05) {
+                recomendaciones.push({
+                    tipo: 'info',
+                    titulo: 'Incrementa tu Ahorro',
+                    mensaje: 'Te recomendamos aportar al menos el 5% de tu salario como ahorro voluntario para mejorar significativamente tu pensión.'
+                });
+            }
+            
+            return recomendaciones;
+        }
+
+        function generarHTMLReporte(resultados) {
+            const container = document.getElementById('reporteContent');
+            
+            let html = `
+                <div class="print-only" style="text-align: center; margin-bottom: 30px;">
+                    <h1 style="color: var(--principal-blue);">Reporte Previsional Personalizado</h1>
+                    <h2 style="color: var(--principal-orange);">${datosCliente.nombre}</h2>
+                    <p>Generado el ${new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                </div>
+
+                <h2>📋 Resumen Ejecutivo</h2>
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <h3>Edad para Retiro</h3>
+                        <div class="value">${resultados.resumenEjecutivo.edadRetiro}</div>
+                        <div class="label">años</div>
+                    </div>
+                    <div class="summary-card orange">
+                        <h3>Años Faltantes</h3>
+                        <div class="value">${resultados.resumenEjecutivo.añosFaltantes}</div>
+                        <div class="label">años de ahorro</div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Semanas Cotizadas</h3>
+                        <div class="value">${formatNumber(resultados.resumenEjecutivo.semanasCotizadas)}</div>
+                        <div class="label">${resultados.resumenEjecutivo.añosLaborales} años laborales</div>
+                    </div>
+                    <div class="summary-card orange">
+                        <h3>Salario Actual</h3>
+                        <div class="value">${formatCurrency(datosCliente.salarioActual)}</div>
+                        <div class="label">mensual</div>
+                    </div>
+                </div>
+
+                ${generarHTMLRecomendaciones(resultados.recomendaciones)}
+            `;
+
+            // Ley 73
+            if (resultados.ley73) {
+                html += generarSeccionLey73(resultados.ley73);
+            }
+
+            // Ley 97
+            if (datosCliente.mostrarLey97) {
+                html += generarSeccionLey97(resultados.ley97);
+            }
+
+            // Modalidad 40
+            if (resultados.modalidad40) {
+                html += generarSeccionModalidad40(resultados.modalidad40);
+            }
+
+            // Conservación de Derechos
+            if (resultados.conservacionDerechos) {
+                html += generarSeccionConservacion(resultados.conservacionDerechos);
+            }
+
+            // Continuación Voluntaria
+            if (resultados.continuacionVoluntaria) {
+                html += generarSeccionContinuacion(resultados.continuacionVoluntaria);
+            }
+
+            // Comparativa Final
+            if (resultados.ley73 && datosCliente.mostrarLey97) {
+                html += generarComparativaFinal(resultados);
+            }
+
+            html += generarFooter();
+
+            container.innerHTML = html;
+
+            // Generar gráficas después de insertar HTML
+            setTimeout(() => {
+                if (resultados.ley73) generarGraficaLey73(resultados.ley73);
+                if (datosCliente.mostrarLey97) generarGraficaLey97(resultados.ley97);
+            }, 100);
+        }
+
+        function generarHTMLRecomendaciones(recomendaciones) {
+            if (!recomendaciones || recomendaciones.length === 0) return '';
+            
+            let html = '<div class="recommendation"><h3>💡 Recomendaciones Personalizadas</h3><ul>';
+            
+            recomendaciones.forEach(rec => {
+                html += `<li><strong>${rec.titulo}:</strong> ${rec.mensaje}</li>`;
+            });
+            
+            html += '</ul></div>';
+            return html;
+        }
+
+        function generarSeccionLey73(ley73) {
+            return `
+                <h2 style="margin-top: 40px;">📊 Proyección Ley 73 (IMSS 1973)</h2>
+                
+                ${ley73.cumpleRequisitos 
+                    ? `<div class="alert alert-success">
+                        ✅ Cumples con los requisitos mínimos (500 semanas cotizadas)
+                       </div>`
+                    : `<div class="alert alert-warning">
+                        ⚠️ Te faltan ${ley73.semanasFaltantes} semanas para cumplir el requisito mínimo
+                       </div>`
+                }
+
+                <div class="info-box">
+                    <strong>Porcentaje de Pensión:</strong> ${ley73.porcentajePension}% de tu promedio salarial<br>
+                    <strong>Pensión Base (65 años):</strong> ${formatCurrency(ley73.pensionMensual65)}<br>
+                    <strong>Asignaciones Familiares:</strong> ${formatCurrency(ley73.asignacionFamiliar)} (${ley73.porcentajeAsignacion}%)
+                    ${ley73.detalleAsignaciones.conyuge ? '<br>  ✓ Cónyuge: 15%' : ''}
+                    ${ley73.detalleAsignaciones.hijos > 0 ? `<br>  ✓ ${ley73.detalleAsignaciones.hijos} hijo(s): ${ley73.detalleAsignaciones.hijos * 10}%` : ''}
+                    <br>
+                    <strong>Pensión Total:</strong> <span class="value-highlight">${formatCurrency(ley73.pensionTotal)}</span><br>
+                    <strong>Tasa de Reemplazo:</strong> ${ley73.tasaReemplazo}% de tu último salario
+                </div>
+
+                <h3>Proyección por Edad de Retiro</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Edad</th>
+                            <th>Pensión Base</th>
+                            <th>Asignaciones</th>
+                            <th>Pensión Total</th>
+                            <th>Tasa Reemplazo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ley73.proyecciones.map(p => `
+                            <tr>
+                                <td>${p.edad} años</td>
+                                <td>${formatCurrency(p.pension)}</td>
+                                <td>${formatCurrency(p.asignacionFamiliar)}</td>
+                                <td class="value-highlight">${formatCurrency(p.pensionTotal)}</td>
+                                <td>${((p.pensionTotal / datosCliente.salarioActual) * 100).toFixed(2)}%</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <div class="chart-container">
+                    <canvas id="chartLey73"></canvas>
+                </div>
+            `;
+        }
+
+        function generarSeccionLey97(ley97) {
+            return `
+                <h2 style="margin-top: 40px;">💰 Proyección Ley 97 (IMSS 1997)</h2>
+                
+                ${ley97.cumpleRequisitos 
+                    ? `<div class="alert alert-success">
+                        ✅ Cumples/Cumplirás con los requisitos mínimos (1,250 semanas cotizadas)
+                       </div>`
+                    : `<div class="alert alert-warning">
+                        ⚠️ Te faltan ${ley97.semanasFaltantes} semanas para cumplir el requisito mínimo
+                       </div>`
+                }
+
+                <div class="grid-2">
+                    <div class="info-box">
+                        <strong>Saldo Actual en Afore:</strong><br>
+                        <span class="value-highlight">${formatCurrency(ley97.saldoActual)}</span>
+                    </div>
+                    <div class="info-box">
+                        <strong>Saldo Proyectado (65 años):</strong><br>
+                        <span class="value-highlight">${formatCurrency(ley97.saldoFuturo)}</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>Aportación Mensual Total:</strong> ${formatCurrency(ley97.aportacionMensual)}<br>
+                    <strong>Años de Ahorro:</strong> ${ley97.añosAhorro} años<br>
+                    <strong>Pensión Mensual Estimada:</strong> <span class="value-highlight">${formatCurrency(ley97.pensionMensual)}</span><br>
+                    <strong>Tasa de Reemplazo:</strong> ${ley97.tasaReemplazo}% de tu último salario
+                </div>
+
+                <h3>Crecimiento del Saldo por Edad de Retiro</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Edad</th>
+                            <th>Saldo Acumulado</th>
+                            <th>Pensión Mensual</th>
+                            <th>Tasa Reemplazo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${ley97.proyecciones.map(p => `
+                            <tr>
+                                <td>${p.edad} años</td>
+                                <td>${formatCurrency(p.saldoAcumulado)}</td>
+                                <td>${formatCurrency(p.pensionMensual)}</td>
+                                <td>${p.tasaReemplazo}%</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <div class="chart-container">
+                    <canvas id="chartLey97"></canvas>
+                </div>
+
+                <div class="alert alert-info">
+                    💡 <strong>Tip:</strong> Con Ley 97, tu pensión depende 100% de tu ahorro acumulado. 
+                    Incrementar tus aportaciones voluntarias puede marcar una gran diferencia en tu calidad de vida al retiro.
+                </div>
+            `;
+        }
+
+        function generarSeccionModalidad40(mod40) {
+            const recomendacion = mod40.esRecomendable ? 'Altamente Recomendada' : 'Evaluar cuidadosamente';
+            const colorAlerta = mod40.esRecomendable ? 'success' : 'warning';
+            
+            return `
+                <h2 style="margin-top: 40px;">🎯 Análisis Detallado de Modalidad 40</h2>
+                
+                <div class="alert alert-${colorAlerta}">
+                    <strong>Evaluación:</strong> ${recomendacion}<br>
+                    ${mod40.roi > 0 
+                        ? `ROI Total: <strong>${mod40.roi.toFixed(0)}%</strong> | Recuperarás tu inversión en <strong>${mod40.añosRecuperacion.toFixed(1)} años</strong>`
+                        : 'La inversión no se recuperaría en el tiempo estimado'
+                    }
+                </div>
+
+                <div class="grid-2">
+                    <div class="info-box">
+                        <strong>📅 Cronología</strong><br>
+                        Edad actual: ${mod40.edadActual} años<br>
+                        Dejará de trabajar a los: ${mod40.edadDejaTrabajar} años<br>
+                        Tiempo restante: ${mod40.añosHastaDejarTrabajar} años<br>
+                        Pagará Modalidad 40: ${mod40.aniosPagarMod40} años
+                    </div>
+                    <div class="info-box">
+                        <strong>💰 Base de Cotización</strong><br>
+                        UMA diario actual: $${mod40.umaDiarioActual.toFixed(2)}<br>
+                        UMA futuro (con inflación): $${mod40.umaDiarioFuturo.toFixed(2)}<br>
+                        UMAs a cotizar: ${mod40.umasMod40}<br>
+                        Salario base: <span class="value-highlight">${formatCurrency(mod40.salarioBaseMod40)}</span>
+                    </div>
+                </div>
+
+                <h3>💸 Desglose de Costos Anuales (Ajustados por Inflación)</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Año</th>
+                            <th>UMA Diario</th>
+                            <th>Salario Base</th>
+                            <th>Cuota Mensual</th>
+                            <th>Cuota Anual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${mod40.costosPorAño.map(c => `
+                            <tr>
+                                <td>Año ${c.año}</td>
+                                <td>$${c.umasDiarias}</td>
+                                <td>${formatCurrency(c.salarioBase)}</td>
+                                <td>${formatCurrency(c.cuotaMensual)}</td>
+                                <td class="value-highlight">${formatCurrency(c.cuotaAnual)}</td>
+                            </tr>
+                        `).join('')}
+                        <tr style="background: var(--principal-light); font-weight: bold;">
+                            <td colspan="4">INVERSIÓN TOTAL</td>
+                            <td class="value-highlight">${formatCurrency(mod40.costoTotal)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="grid-2">
+                    <div class="info-box">
+                        <strong>📊 Situación de Semanas</strong><br>
+                        Semanas actuales: ${formatNumber(mod40.semanasActuales)}<br>
+                        Semanas adicionales: ${formatNumber(mod40.semanasAdicionales)}<br>
+                        <span class="value-highlight">Total: ${formatNumber(mod40.semanasTotales)} semanas</span>
+                    </div>
+                    <div class="info-box">
+                        <strong>💎 Beneficio Mensual</strong><br>
+                        Sin Modalidad 40: ${formatCurrency(mod40.pensionSinModalidad)}<br>
+                        Con Modalidad 40: ${formatCurrency(mod40.pensionConModalidad)}<br>
+                        <span class="value-highlight">Incremento: ${formatCurrency(mod40.diferenciaMensual)}/mes</span>
+                    </div>
+                </div>
+
+                <div class="progress-bar" style="margin: 30px 0;">
+                    <div class="progress-fill" style="width: ${Math.min((mod40.beneficioVitalicio / mod40.costoTotal * 100), 100)}%">
+                        Beneficio Vitalicio vs Inversión: ${formatCurrency(mod40.beneficioVitalicio)}
+                    </div>
+                </div>
+
+                <h3>🎯 Escenarios Comparativos</h3>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Estrategia</th>
+                            <th>UMAs</th>
+                            <th>Inversión Total</th>
+                            <th>Pensión</th>
+                            <th>Incremento</th>
+                            <th>ROI</th>
+                            <th>Recuperación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${mod40.escenarios.map(esc => `
+                            <tr>
+                                <td>
+                                    <strong>${esc.nombre}</strong><br>
+                                    <small style="color: var(--principal-gray);">${esc.descripcion}</small>
+                                </td>
+                                <td>${esc.umas}</td>
+                                <td>${formatCurrency(esc.costo)}</td>
+                                <td>${formatCurrency(esc.pension)}</td>
+                                <td class="value-highlight">${formatCurrency(esc.diferenciaMensual)}/mes</td>
+                                <td style="color: ${esc.roi > 100 ? 'green' : 'orange'};">${esc.roi.toFixed(0)}%</td>
+                                <td>${esc.añosRecuperacion < 999 ? esc.añosRecuperacion.toFixed(1) + ' años' : 'N/A'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+                <div class="alert alert-info">
+                    💡 <strong>Nota Importante:</strong> Estos cálculos consideran la inflación proyectada del ${(datosCliente.inflacion * 100).toFixed(1)}% anual, 
+                    por lo que el valor de la UMA aumentará año con año. La cuota mensual se ajusta automáticamente cada año según 
+                    el incremento del UMA por inflación y ajustes de ley.
+                </div>
+
+                <div class="recommendation">
+                    <h3>📌 Recomendación Profesional</h3>
+                    <ul>
+                        <li><strong>Inversión Total:</strong> ${formatCurrency(mod40.costoTotal)} durante ${mod40.aniosPagarMod40} años</li>
+                        <li><strong>Beneficio Vitalicio:</strong> ${formatCurrency(mod40.beneficioVitalicio)} adicionales</li>
+                        <li><strong>Retorno:</strong> ${mod40.roi > 0 ? `${mod40.roi.toFixed(0)}% sobre tu inversión` : 'No favorable'}</li>
+                        <li><strong>Tiempo de Recuperación:</strong> ${mod40.añosRecuperacion < 999 ? `${mod40.añosRecuperacion.toFixed(1)} años después de tu retiro` : 'No se recupera'}</li>
+                        ${mod40.esRecomendable 
+                            ? '<li style="color: #4caf50;">✅ <strong>Recomendamos ampliamente esta estrategia</strong> para maximizar tu pensión</li>' 
+                            : '<li style="color: #ff9800;">⚠️ Evalúa cuidadosamente si el beneficio justifica la inversión</li>'
+                        }
+                    </ul>
+                </div>
+            `;
+        }
+
+        function generarSeccionConservacion(conservacion) {
+            return `
+                <h2 style="margin-top: 40px;">🛡️ Conservación de Derechos</h2>
+                
+                ${conservacion.cumpleMinimo 
+                    ? `<div class="alert alert-success">${conservacion.mensaje}</div>`
+                    : `<div class="alert alert-warning">${conservacion.mensaje}</div>`
+                }
+
+                <div class="info-box">
+                    <strong>Semanas Cotizadas:</strong> ${formatNumber(conservacion.semanasCotizadas)}<br>
+                    <strong>Semanas de Conservación:</strong> ${formatNumber(conservacion.semanasConservacion)} 
+                    (${conservacion.añosConservacion} años)<br>
+                    <strong>Edad Actual:</strong> ${conservacion.edadActual} años<br>
+                    <strong>Edad Límite para Conservar Derechos:</strong> ${conservacion.edadLimite} años
+                </div>
+
+                <div class="alert alert-info">
+                    💡 Si dejas de trabajar, tienes hasta los ${conservacion.edadLimite} años para reiniciar cotizaciones 
+                    o inscribirte en Continuación Voluntaria sin perder tus derechos de pensión.
+                </div>
+            `;
+        }
+
+        function generarSeccionContinuacion(continuacion) {
+            return `
+                <h2 style="margin-top: 40px;">⏰ Continuación Voluntaria</h2>
+                
+                ${continuacion.esAplicable 
+                    ? `<div class="alert alert-success">
+                        ✅ Eres elegible para Continuación Voluntaria
+                       </div>`
+                    : `<div class="alert alert-warning">
+                        ⚠️ Necesitas al menos 52 semanas cotizadas y ser menor de 60 años
+                       </div>`
+                }
+
+                ${continuacion.esAplicable ? `
+                    <div class="grid-2">
+                        <div class="info-box">
+                            <strong>Situación Actual</strong><br>
+                            Semanas cotizadas: ${formatNumber(continuacion.semanasActuales)}<br>
+                            Semanas objetivo: ${formatNumber(continuacion.semanasObjetivo)}<br>
+                            <span class="value-highlight">Faltan: ${formatNumber(continuacion.semanasFaltantes)} semanas</span>
+                        </div>
+                        <div class="info-box">
+                            <strong>Inversión</strong><br>
+                            Cuota mensual: ${formatCurrency(continuacion.cuotaMensual)}<br>
+                            Durante: ${continuacion.añosFaltantes} años<br>
+                            <span class="value-highlight">Total: ${formatCurrency(continuacion.costoTotal)}</span>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>Beneficio Estimado:</strong> Pensión de aproximadamente 
+                        <span class="value-highlight">${formatCurrency(continuacion.beneficioEstimado)}</span> mensuales
+                    </div>
+                ` : ''}
+
+                <div class="alert alert-info">
+                    📌 La Continuación Voluntaria te permite seguir acumulando semanas cotizadas aunque no trabajes, 
+                    evitando perder tu derecho a pensión.
+                </div>
+            `;
+        }
+
+        function generarComparativaFinal(resultados) {
+            const pensionLey73 = resultados.ley73.pensionTotal;
+            const pensionLey97 = resultados.ley97.pensionMensual;
+            const mejorOpcion = pensionLey73 > pensionLey97 ? 'Ley 73' : 'Ley 97';
+            const diferencia = Math.abs(pensionLey73 - pensionLey97);
+            
+            return `
+                <h2 style="margin-top: 40px;">⚖️ Comparativa Final: Ley 73 vs Ley 97</h2>
+                
+                <div class="recommendation">
+                    <h3>🏆 Recomendación Final</h3>
+                    <p>Basado en tu situación actual, <strong>${mejorOpcion}</strong> te ofrece una mejor pensión por 
+                    <strong>${formatCurrency(diferencia)}</strong> mensuales adicionales.</p>
+                </div>
+
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Concepto</th>
+                            <th>Ley 73</th>
+                            <th>Ley 97</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Pensión Mensual</strong></td>
+                            <td class="${pensionLey73 > pensionLey97 ? 'value-highlight' : ''}">${formatCurrency(pensionLey73)}</td>
+                            <td class="${pensionLey97 > pensionLey73 ? 'value-highlight' : ''}">${formatCurrency(pensionLey97)}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tasa de Reemplazo</strong></td>
+                            <td>${resultados.ley73.tasaReemplazo}%</td>
+                            <td>${resultados.ley97.tasaReemplazo}%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Tipo de Pensión</strong></td>
+                            <td>Vitalicia garantizada</td>
+                            <td>Depende del saldo</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Asignaciones Familiares</strong></td>
+                            <td>✅ Incluidas</td>
+                            <td>❌ No aplica</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Herencia</strong></td>
+                            <td>Pensión a beneficiarios</td>
+                            <td>Saldo restante</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Requisito Mínimo</strong></td>
+                            <td>500 semanas</td>
+                            <td>1,250 semanas</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="alert alert-info">
+                    <strong>Importante:</strong> Si eres elegible para Ley 73 y cumples los requisitos, 
+                    generalmente es la mejor opción. Sin embargo, evalúa tu situación personal con un asesor.
+                </div>
+            `;
+        }
+
+        function generarFooter() {
+            return `
+                <div class="footer-info">
+                    <p><strong>Nota Importante:</strong> La información contenida en este documento es estimativa y se proporciona 
+                    de manera general, sin constituir una promesa o derecho al titular. Las cifras están calculadas con base 
+                    en la regulación vigente y en la información proporcionada.</p>
+                    <p>Los recursos en tu Cuenta Individual son tuyos. Infórmate en www.gob.mx/consar</p>
+                    <p><strong>Finanzas en Pareja</strong> | Asesoría Previsional Personalizada</p>
+                    <p>Generado el ${new Date().toLocaleDateString('es-MX', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    })}</p>
+                </div>
+            `;
+        }
+
+        function generarGraficaLey73(ley73) {
+            const ctx = document.getElementById('chartLey73');
+            if (!ctx) return;
+
+            if (chartInstances['ley73']) {
+                chartInstances['ley73'].destroy();
+            }
+
+            chartInstances['ley73'] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ley73.proyecciones.map(p => `${p.edad} años`),
+                    datasets: [{
+                        label: 'Pensión Mensual',
+                        data: ley73.proyecciones.map(p => p.pension),
+                        borderColor: '#FF6B35',
+                        backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Proyección de Pensión Ley 73',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Pensión: ' + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString('es-MX');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generarGraficaLey97(ley97) {
+            const ctx = document.getElementById('chartLey97');
+            if (!ctx) return;
+
+            if (chartInstances['ley97']) {
+                chartInstances['ley97'].destroy();
+            }
+
+            chartInstances['ley97'] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ley97.proyecciones.map(p => `${p.edad} años`),
+                    datasets: [
+                        {
+                            label: 'Saldo Acumulado',
+                            data: ley97.proyecciones.map(p => p.saldoAcumulado),
+                            backgroundColor: 'rgba(0, 78, 137, 0.7)',
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Pensión Mensual',
+                            data: ley97.proyecciones.map(p => p.pensionMensual),
+                            backgroundColor: 'rgba(255, 107, 53, 0.7)',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Proyección de Saldo y Pensión Ley 97',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + (value / 1000000).toFixed(1) + 'M';
+                                }
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toLocaleString('es-MX');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportarPDF() {
+            const elemento = document.getElementById('reporteContent');
+            
+            if (!elemento || elemento.innerHTML.trim() === '') {
+                alert('Por favor, genera primero el reporte antes de exportar a PDF');
+                return;
+            }
+
+            const opciones = {
+                margin: 10,
+                filename: `Reporte_Previsional_${datosCliente.nombre.replace(/ /g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opciones).from(elemento).save();
+        }
+
+        // Utilidades
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+
+        function formatNumber(value) {
+            return new Intl.NumberFormat('es-MX').format(value);
+        }
+
+        // Auto-guardar en localStorage
+        function guardarDatosLocalmente() {
+            const datos = {
+                nombreCliente: document.getElementById('nombreCliente').value,
+                edadActual: document.getElementById('edadActual').value,
+                // ... otros campos
+            };
+            localStorage.setItem('datosPrevisionales', JSON.stringify(datos));
+        }
+
+        function cargarDatosGuardados() {
+            const datosGuardados = localStorage.getItem('datosPrevisionales');
+            if (datosGuardados) {
+                const datos = JSON.parse(datosGuardados);
+                // Cargar datos en formulario
+            }
+        }
+    </script>
+</body>
+</html>
