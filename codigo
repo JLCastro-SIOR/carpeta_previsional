@@ -470,8 +470,9 @@
                     <h3>Datos Laborales</h3>
                     
                     <div class="form-group">
-                        <label>Salario Base de Cotización Actual</label>
+                        <label>Salario Base de Cotización Actual (mensual)</label>
                         <input type="number" id="salarioActual" value="30000" step="100">
+                        <small style="color: #6C757D;">Se convierte automáticamente a diario para cálculos tipo IMSS</small>
                     </div>
 
                     <div class="form-group">
@@ -480,8 +481,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Promedio Salarial (últimos 5 años)</label>
+                        <label>Promedio Salarial (últimos 5 años, mensual)</label>
                         <input type="number" id="promedioSalarial" value="25000" step="100">
+                        <small style="color: #6C757D;">Se convierte automáticamente a diario para cálculos Ley 73</small>
                     </div>
                 </div>
 
@@ -640,9 +642,9 @@
                 nombre: document.getElementById('nombreCliente').value || 'Cliente',
                 edad: parseInt(document.getElementById('edadActual').value),
                 fechaInicio: document.getElementById('fechaInicio').value,
-                salarioActual: parseFloat(document.getElementById('salarioActual').value),
+                salarioActualMensual: parseFloat(document.getElementById('salarioActual').value),
                 semanasCotizadas: parseInt(document.getElementById('semanasCotizadas').value),
-                promedioSalarial: parseFloat(document.getElementById('promedioSalarial').value),
+                promedioSalarialMensual: parseFloat(document.getElementById('promedioSalarial').value),
                 esLey73: document.getElementById('esLey73').checked,
                 mostrarLey97: document.getElementById('mostrarLey97').checked,
                 incluirModalidad40: document.getElementById('incluirModalidad40').checked,
@@ -661,6 +663,22 @@
                 aniosPagarMod40: parseInt(document.getElementById('aniosPagarMod40').value),
                 umasMod40: parseFloat(document.getElementById('umasMod40').value)
             };
+
+            datosCliente.salarioActualDiario = mensualADiario(datosCliente.salarioActualMensual);
+            datosCliente.promedioSalarialDiario = mensualADiario(datosCliente.promedioSalarialMensual);
+
+            // Compatibilidad hacia atrás en el resto del código
+            datosCliente.salarioActual = datosCliente.salarioActualMensual;
+            datosCliente.promedioSalarial = datosCliente.promedioSalarialMensual;
+        }
+
+
+        function mensualADiario(valorMensual) {
+            return valorMensual / 30.4;
+        }
+
+        function diarioAMensual(valorDiario) {
+            return valorDiario * 30.4;
         }
 
         function calcularProyecciones() {
@@ -727,8 +745,8 @@
 
         function calcularLey73() {
             const semanas = datosCliente.semanasCotizadas;
-            const salarioPromedio = datosCliente.promedioSalarial;
-            const salarioPromedioTopado = Math.min(salarioPromedio, datosCliente.umaMensual * 25);
+            const salarioPromedioDiario = datosCliente.promedioSalarialDiario;
+            const salarioPromedioTopadoDiario = Math.min(salarioPromedioDiario, datosCliente.umaDiario * 25);
             
             // Calcular porcentaje de pensión según tabla Ley 73
             let porcentajePension = 0;
@@ -742,9 +760,9 @@
                 porcentajePension = Math.min(porcentajePension, 1.0); // Máximo 100%
             }
             
-            const pensionBase65 = salarioPromedioTopado * porcentajePension;
-            const pensionMensual60 = pensionBase65 * obtenerFactorEdadLey73(60);
-            const pensionMensual65 = pensionBase65;
+            const pensionBase65Diaria = salarioPromedioTopadoDiario * porcentajePension;
+            const pensionMensual60 = diarioAMensual(pensionBase65Diaria * obtenerFactorEdadLey73(60));
+            const pensionMensual65 = diarioAMensual(pensionBase65Diaria);
             
             // Calcular asignaciones familiares configurables
             let porcentajeAsignacion = 0;
@@ -761,7 +779,7 @@
             const proyecciones = [];
             for (let edad = 60; edad <= 65; edad++) {
                 const factorEdad = obtenerFactorEdadLey73(edad);
-                const pensionEdad = pensionBase65 * factorEdad;
+                const pensionEdad = diarioAMensual(pensionBase65Diaria * factorEdad);
                 const asignacionEdad = pensionEdad * porcentajeAsignacion;
                 proyecciones.push({
                     edad: edad,
@@ -776,7 +794,9 @@
                 cumpleRequisitos: semanas >= 500,
                 semanasFaltantes: Math.max(0, 500 - semanas),
                 porcentajePension: (porcentajePension * 100).toFixed(2),
-                salarioPromedioTopado: salarioPromedioTopado,
+                salarioPromedioDiario: salarioPromedioDiario,
+                salarioPromedioTopadoDiario: salarioPromedioTopadoDiario,
+                salarioPromedioTopado: diarioAMensual(salarioPromedioTopadoDiario),
                 pensionMensual60: pensionMensual60,
                 pensionMensual65: pensionMensual65,
                 asignacionFamiliar: asignacionFamiliar,
@@ -877,7 +897,8 @@
             const umaMensualFuturo = umaDiarioFuturo * 30.4;
             
             // Salario base para Modalidad 40
-            const salarioBaseMod40 = umaDiarioFuturo * 30.4 * umasMod40;
+            const salarioBaseMod40Diario = umaDiarioFuturo * umasMod40;
+            const salarioBaseMod40 = diarioAMensual(salarioBaseMod40Diario);
             
             const anioInicioModalidad = new Date().getFullYear() + añosHastaDejarTrabajar;
             const porcentajeCuota = obtenerPorcentajeModalidad40(anioInicioModalidad);
@@ -888,7 +909,8 @@
             
             for (let año = 0; año < aniosPagarMod40; año++) {
                 const umaAjustada = umaDiarioFuturo * Math.pow(1 + inflacion, año);
-                const salarioAjustado = umaAjustada * 30.4 * umasMod40;
+                const salarioAjustadoDiario = umaAjustada * umasMod40;
+                const salarioAjustado = diarioAMensual(salarioAjustadoDiario);
                 const cuotaMensual = salarioAjustado * porcentajeCuota;
                 const cuotaAnual = cuotaMensual * 12;
                 
@@ -896,6 +918,7 @@
                     año: año + 1,
                     anioCalendario: anioInicioModalidad + año,
                     umasDiarias: umaAjustada.toFixed(2),
+                    salarioBaseDiario: salarioAjustadoDiario,
                     salarioBase: salarioAjustado,
                     cuotaMensual: cuotaMensual,
                     cuotaAnual: cuotaAnual
@@ -1009,6 +1032,7 @@
                 umasMod40: umasMod40,
                 umaDiarioActual: umaDiarioActual,
                 umaDiarioFuturo: umaDiarioFuturo,
+                salarioBaseMod40Diario: salarioBaseMod40Diario,
                 salarioBaseMod40: salarioBaseMod40,
                 costosPorAño: costosPorAño,
                 costoTotal: costoTotal,
@@ -1203,7 +1227,9 @@
 
                 <div class="info-box">
                     <strong>Porcentaje de Pensión:</strong> ${ley73.porcentajePension}% de tu promedio salarial<br>
-                    <strong>Promedio salarial topado (25 UMA):</strong> ${formatCurrency(ley73.salarioPromedioTopado)}<br>
+                    <strong>Promedio salarial diario (capturado):</strong> ${formatCurrency(ley73.salarioPromedioDiario)}<br>
+                    <strong>Promedio salarial topado diario (25 UMA):</strong> ${formatCurrency(ley73.salarioPromedioTopadoDiario)}<br>
+                    <strong>Promedio salarial topado mensual (referencia):</strong> ${formatCurrency(ley73.salarioPromedioTopado)}<br>
                     <strong>Pensión Base (65 años):</strong> ${formatCurrency(ley73.pensionMensual65)}<br>
                     <strong>Asignaciones Familiares:</strong> ${formatCurrency(ley73.asignacionFamiliar)} (${ley73.porcentajeAsignacion}%)
                     ${ley73.detalleAsignaciones.conyuge ? '<br>  ✓ Cónyuge: 15%' : ''}
@@ -1336,7 +1362,8 @@
                         UMA diario actual: $${mod40.umaDiarioActual.toFixed(2)}<br>
                         UMA futuro (con inflación): $${mod40.umaDiarioFuturo.toFixed(2)}<br>
                         UMAs a cotizar: ${mod40.umasMod40}<br>
-                        Salario base: <span class="value-highlight">${formatCurrency(mod40.salarioBaseMod40)}</span>
+                        Salario base diario: <span class="value-highlight">${formatCurrency(mod40.salarioBaseMod40Diario)}</span><br>
+                        Salario base mensual (referencia): <span class="value-highlight">${formatCurrency(mod40.salarioBaseMod40)}</span>
                     </div>
                 </div>
 
