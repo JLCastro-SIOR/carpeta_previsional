@@ -470,8 +470,14 @@
                     <h3>Datos Laborales</h3>
                     
                     <div class="form-group">
-                        <label>Salario Base de Cotización Actual</label>
+                        <label>Salario Base de Cotización Actual (mensual)</label>
                         <input type="number" id="salarioActual" value="30000" step="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Salario Base de Cotización Actual (diario)</label>
+                        <input type="number" id="salarioActualDiarioInput" value="986.84" step="0.01">
+                        <small style="color: #6C757D;">Puedes capturar mensual o diario. Ambos campos se sincronizan automáticamente (30.4 días).</small>
                     </div>
 
                     <div class="form-group">
@@ -480,8 +486,14 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Promedio Salarial (últimos 5 años)</label>
+                        <label>Promedio Salarial (últimos 5 años, mensual)</label>
                         <input type="number" id="promedioSalarial" value="25000" step="100">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Promedio Salarial (últimos 5 años, diario)</label>
+                        <input type="number" id="promedioSalarialDiarioInput" value="822.37" step="0.01">
+                        <small style="color: #6C757D;">Se usa base diaria para cálculos y se muestra referencia mensual.</small>
                     </div>
                 </div>
 
@@ -508,7 +520,7 @@
                     <h3>Datos Económicos (Editables)</h3>
                     
                     <div class="form-group">
-                        <label>UMA Diario 2026</label>
+                        <label>UMA Diario Vigente</label>
                         <input type="number" id="umaDiario" value="117.31" step="0.01">
                     </div>
 
@@ -525,6 +537,11 @@
                     <div class="form-group">
                         <label>Esperanza de Vida (años)</label>
                         <input type="number" id="esperanzaVida" value="85">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Pensión Mínima Garantizada Mensual (referencia)</label>
+                        <input type="number" id="pensionMinimaGarantizada" value="4000" step="50">
                     </div>
                 </div>
 
@@ -547,8 +564,13 @@
                     <h3>Configuración Modalidad 40</h3>
                     
                     <div class="form-group">
-                        <label>Edad en que dejará de trabajar</label>
+                        <label>Edad en que renuncia / deja de cotizar</label>
                         <input type="number" id="edadDejaTrabajar" value="55" min="18" max="65">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Edad en que iniciará Modalidad 40</label>
+                        <input type="number" id="edadInicioMod40" value="55" min="18" max="65">
                     </div>
 
                     <div class="form-group">
@@ -559,6 +581,16 @@
                     <div class="form-group">
                         <label>UMAs para cotizar (máx. 25)</label>
                         <input type="number" id="umasMod40" value="25" min="1" max="25" step="0.1">
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="considerarRetroactivoMod40">
+                        <label for="considerarRetroactivoMod40">¿Considerar pago retroactivo de años sin cotizar?</label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Años retroactivos a cubrir</label>
+                        <input type="number" id="aniosRetroactivosMod40" value="0" min="0" max="10" step="1">
                     </div>
                 </div>
 
@@ -615,6 +647,24 @@
             if (document.getElementById('incluirModalidad40').checked) {
                 document.getElementById('modalidad40Config').style.display = 'block';
             }
+
+            const salarioMensualInput = document.getElementById('salarioActual');
+            const salarioDiarioInput = document.getElementById('salarioActualDiarioInput');
+            const promedioMensualInput = document.getElementById('promedioSalarial');
+            const promedioDiarioInput = document.getElementById('promedioSalarialDiarioInput');
+
+            salarioMensualInput.addEventListener('input', () => {
+                salarioDiarioInput.value = mensualADiario(parseFloat(salarioMensualInput.value || 0)).toFixed(2);
+            });
+            salarioDiarioInput.addEventListener('input', () => {
+                salarioMensualInput.value = diarioAMensual(parseFloat(salarioDiarioInput.value || 0)).toFixed(2);
+            });
+            promedioMensualInput.addEventListener('input', () => {
+                promedioDiarioInput.value = mensualADiario(parseFloat(promedioMensualInput.value || 0)).toFixed(2);
+            });
+            promedioDiarioInput.addEventListener('input', () => {
+                promedioMensualInput.value = diarioAMensual(parseFloat(promedioDiarioInput.value || 0)).toFixed(2);
+            });
         });
 
         // Función principal para generar el reporte
@@ -640,9 +690,11 @@
                 nombre: document.getElementById('nombreCliente').value || 'Cliente',
                 edad: parseInt(document.getElementById('edadActual').value),
                 fechaInicio: document.getElementById('fechaInicio').value,
-                salarioActual: parseFloat(document.getElementById('salarioActual').value),
+                salarioActualMensual: parseFloat(document.getElementById('salarioActual').value),
+                salarioActualDiarioCapturado: parseFloat(document.getElementById('salarioActualDiarioInput').value),
                 semanasCotizadas: parseInt(document.getElementById('semanasCotizadas').value),
-                promedioSalarial: parseFloat(document.getElementById('promedioSalarial').value),
+                promedioSalarialMensual: parseFloat(document.getElementById('promedioSalarial').value),
+                promedioSalarialDiarioCapturado: parseFloat(document.getElementById('promedioSalarialDiarioInput').value),
                 esLey73: document.getElementById('esLey73').checked,
                 mostrarLey97: document.getElementById('mostrarLey97').checked,
                 incluirModalidad40: document.getElementById('incluirModalidad40').checked,
@@ -651,6 +703,7 @@
                 tasaRendimiento: parseFloat(document.getElementById('tasaRendimiento').value) / 100,
                 inflacion: parseFloat(document.getElementById('inflacion').value) / 100,
                 esperanzaVida: parseInt(document.getElementById('esperanzaVida').value),
+                pensionMinimaGarantizada: parseFloat(document.getElementById('pensionMinimaGarantizada').value),
                 saldoAfore: parseFloat(document.getElementById('saldoAfore').value),
                 aportacionVoluntaria: parseFloat(document.getElementById('aportacionVoluntaria').value),
                 // Asignaciones familiares
@@ -658,9 +711,45 @@
                 numeroHijos: parseInt(document.getElementById('numeroHijos').value),
                 // Modalidad 40
                 edadDejaTrabajar: parseInt(document.getElementById('edadDejaTrabajar').value),
+                edadInicioMod40: parseInt(document.getElementById('edadInicioMod40').value),
                 aniosPagarMod40: parseInt(document.getElementById('aniosPagarMod40').value),
+                considerarRetroactivoMod40: document.getElementById('considerarRetroactivoMod40').checked,
+                aniosRetroactivosMod40: parseInt(document.getElementById('aniosRetroactivosMod40').value),
                 umasMod40: parseFloat(document.getElementById('umasMod40').value)
             };
+
+            datosCliente.salarioActualDiario = datosCliente.salarioActualDiarioCapturado > 0
+                ? datosCliente.salarioActualDiarioCapturado
+                : mensualADiario(datosCliente.salarioActualMensual);
+            datosCliente.promedioSalarialDiario = datosCliente.promedioSalarialDiarioCapturado > 0
+                ? datosCliente.promedioSalarialDiarioCapturado
+                : mensualADiario(datosCliente.promedioSalarialMensual);
+
+            datosCliente.salarioActualMensual = diarioAMensual(datosCliente.salarioActualDiario);
+            datosCliente.promedioSalarialMensual = diarioAMensual(datosCliente.promedioSalarialDiario);
+
+            // Compatibilidad hacia atrás en el resto del código
+            datosCliente.salarioActual = datosCliente.salarioActualMensual;
+            datosCliente.promedioSalarial = datosCliente.promedioSalarialMensual;
+        }
+
+
+        function mensualADiario(valorMensual) {
+            return valorMensual / 30.4;
+        }
+
+        function diarioAMensual(valorDiario) {
+            return valorDiario * 30.4;
+        }
+
+        function obtenerPensionMinimaGarantizadaMensual() {
+            return Math.max(0, datosCliente.pensionMinimaGarantizada || 0);
+        }
+
+        function aplicarPensionMinimaGarantizada(pensionCalculada, semanas) {
+            const minima = obtenerPensionMinimaGarantizadaMensual();
+            const cumpleSemanasMinimas = semanas >= 500;
+            return cumpleSemanasMinimas ? Math.max(pensionCalculada, minima) : pensionCalculada;
         }
 
         function calcularProyecciones() {
@@ -675,6 +764,39 @@
             };
             
             return resultados;
+        }
+
+        function obtenerFactorEdadLey73(edad) {
+            const factores = {
+                60: 0.75,
+                61: 0.80,
+                62: 0.85,
+                63: 0.90,
+                64: 0.95,
+                65: 1.0
+            };
+
+            return factores[Math.max(60, Math.min(65, edad))] || 1.0;
+        }
+
+        function obtenerSemanasMinimasLey97(anioRetiro) {
+            // Régimen transitorio de semanas mínimas: 750 (2021) + 25 por año hasta 1,000 (2031)
+            const incremento = Math.max(0, anioRetiro - 2021) * 25;
+            return Math.min(1000, 750 + incremento);
+        }
+
+        function obtenerPorcentajeModalidad40(anio) {
+            const tablaPorAnio = {
+                2023: 0.10075,
+                2024: 0.11166,
+                2025: 0.12256,
+                2026: 0.13347,
+                2027: 0.14438,
+                2028: 0.15529,
+                2029: 0.16620
+            };
+
+            return anio >= 2030 ? 0.18800 : (tablaPorAnio[anio] || 0.18800);
         }
 
         function calcularResumenEjecutivo() {
@@ -694,8 +816,8 @@
 
         function calcularLey73() {
             const semanas = datosCliente.semanasCotizadas;
-            const salarioPromedio = datosCliente.promedioSalarial;
-            const umaMensual = datosCliente.umaMensual;
+            const salarioPromedioDiario = datosCliente.promedioSalarialDiario;
+            const salarioPromedioTopadoDiario = Math.min(salarioPromedioDiario, datosCliente.umaDiario * 25);
             
             // Calcular porcentaje de pensión según tabla Ley 73
             let porcentajePension = 0;
@@ -709,8 +831,9 @@
                 porcentajePension = Math.min(porcentajePension, 1.0); // Máximo 100%
             }
             
-            const pensionMensual60 = salarioPromedio * porcentajePension;
-            const pensionMensual65 = salarioPromedio * Math.min(porcentajePension * 1.10, 1.0);
+            const pensionBase65Diaria = salarioPromedioTopadoDiario * porcentajePension;
+            const pensionMensual60 = diarioAMensual(pensionBase65Diaria * obtenerFactorEdadLey73(60));
+            const pensionMensual65 = diarioAMensual(pensionBase65Diaria);
             
             // Calcular asignaciones familiares configurables
             let porcentajeAsignacion = 0;
@@ -726,8 +849,8 @@
             
             const proyecciones = [];
             for (let edad = 60; edad <= 65; edad++) {
-                const factorEdad = (edad - 60) * 0.05 + 1; // 5% más por cada año
-                const pensionEdad = pensionMensual60 * factorEdad;
+                const factorEdad = obtenerFactorEdadLey73(edad);
+                const pensionEdad = diarioAMensual(pensionBase65Diaria * factorEdad);
                 const asignacionEdad = pensionEdad * porcentajeAsignacion;
                 proyecciones.push({
                     edad: edad,
@@ -742,6 +865,9 @@
                 cumpleRequisitos: semanas >= 500,
                 semanasFaltantes: Math.max(0, 500 - semanas),
                 porcentajePension: (porcentajePension * 100).toFixed(2),
+                salarioPromedioDiario: salarioPromedioDiario,
+                salarioPromedioTopadoDiario: salarioPromedioTopadoDiario,
+                salarioPromedioTopado: diarioAMensual(salarioPromedioTopadoDiario),
                 pensionMensual60: pensionMensual60,
                 pensionMensual65: pensionMensual65,
                 asignacionFamiliar: asignacionFamiliar,
@@ -758,8 +884,10 @@
 
         function calcularLey97() {
             const edadRetiro = 65;
-            const añosFaltantes = edadRetiro - datosCliente.edad;
+            const añosFaltantes = Math.max(0, edadRetiro - datosCliente.edad);
             const mesesFaltantes = añosFaltantes * 12;
+            const anioRetiro = new Date().getFullYear() + añosFaltantes;
+            const semanasMinimas = obtenerSemanasMinimasLey97(anioRetiro);
             
             // Calcular saldo futuro
             const tasaMensual = datosCliente.tasaRendimiento / 12;
@@ -769,26 +897,38 @@
             // Fórmula de valor futuro de anualidad
             let saldoFuturo = datosCliente.saldoAfore * Math.pow(1 + tasaMensual, mesesFaltantes);
             if (aportacionTotal > 0) {
-                saldoFuturo += aportacionTotal * ((Math.pow(1 + tasaMensual, mesesFaltantes) - 1) / tasaMensual);
+                if (tasaMensual === 0) {
+                    saldoFuturo += aportacionTotal * mesesFaltantes;
+                } else {
+                    saldoFuturo += aportacionTotal * ((Math.pow(1 + tasaMensual, mesesFaltantes) - 1) / tasaMensual);
+                }
             }
             
             // Calcular pensión mensual (renta vitalicia)
-            const añosEsperados = datosCliente.esperanzaVida - edadRetiro;
+            const añosEsperados = Math.max(1, datosCliente.esperanzaVida - edadRetiro);
             const mesesPension = añosEsperados * 12;
-            const pensionMensual = (saldoFuturo * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -mesesPension));
+            const pensionMensual = tasaMensual === 0
+                ? (saldoFuturo / mesesPension)
+                : (saldoFuturo * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -mesesPension));
             
             const proyecciones = [];
             for (let edad = 60; edad <= 65; edad++) {
-                const añosHastaEdad = edad - datosCliente.edad;
+                const añosHastaEdad = Math.max(0, edad - datosCliente.edad);
                 const mesesHastaEdad = añosHastaEdad * 12;
                 
                 let saldoEdad = datosCliente.saldoAfore * Math.pow(1 + tasaMensual, mesesHastaEdad);
                 if (aportacionTotal > 0) {
-                    saldoEdad += aportacionTotal * ((Math.pow(1 + tasaMensual, mesesHastaEdad) - 1) / tasaMensual);
+                    if (tasaMensual === 0) {
+                        saldoEdad += aportacionTotal * mesesHastaEdad;
+                    } else {
+                        saldoEdad += aportacionTotal * ((Math.pow(1 + tasaMensual, mesesHastaEdad) - 1) / tasaMensual);
+                    }
                 }
                 
-                const mesesPensionEdad = (datosCliente.esperanzaVida - edad) * 12;
-                const pensionEdad = (saldoEdad * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -mesesPensionEdad));
+                const mesesPensionEdad = Math.max(12, (datosCliente.esperanzaVida - edad) * 12);
+                const pensionEdad = tasaMensual === 0
+                    ? (saldoEdad / mesesPensionEdad)
+                    : (saldoEdad * tasaMensual) / (1 - Math.pow(1 + tasaMensual, -mesesPensionEdad));
                 
                 proyecciones.push({
                     edad: edad,
@@ -799,8 +939,9 @@
             }
             
             return {
-                cumpleRequisitos: datosCliente.semanasCotizadas >= 1250 || (añosFaltantes * 52 + datosCliente.semanasCotizadas >= 1250),
-                semanasFaltantes: Math.max(0, 1250 - datosCliente.semanasCotizadas),
+                cumpleRequisitos: datosCliente.semanasCotizadas >= semanasMinimas || (añosFaltantes * 52 + datosCliente.semanasCotizadas >= semanasMinimas),
+                semanasMinimas: semanasMinimas,
+                semanasFaltantes: Math.max(0, semanasMinimas - datosCliente.semanasCotizadas),
                 saldoActual: datosCliente.saldoAfore,
                 saldoFuturo: saldoFuturo,
                 pensionMensual: pensionMensual,
@@ -814,124 +955,117 @@
         function calcularModalidad40() {
             const edadActual = datosCliente.edad;
             const edadDejaTrabajar = datosCliente.edadDejaTrabajar;
+            const edadInicioMod40 = Math.max(edadDejaTrabajar, datosCliente.edadInicioMod40);
             const aniosPagarMod40 = datosCliente.aniosPagarMod40;
+            const considerarRetroactivo = datosCliente.considerarRetroactivoMod40;
+            const aniosRetroactivosSolicitados = Math.max(0, datosCliente.aniosRetroactivosMod40 || 0);
             const umasMod40 = datosCliente.umasMod40;
             const umaDiarioActual = datosCliente.umaDiario;
             const inflacion = datosCliente.inflacion;
-            
-            // Años hasta dejar de trabajar
-            const añosHastaDejarTrabajar = edadDejaTrabajar - edadActual;
-            
-            // UMA al momento de iniciar Modalidad 40 (ajustada por inflación)
-            const umaDiarioFuturo = umaDiarioActual * Math.pow(1 + inflacion, añosHastaDejarTrabajar);
-            const umaMensualFuturo = umaDiarioFuturo * 30.4;
-            
-            // Salario base para Modalidad 40
-            const salarioBaseMod40 = umaDiarioFuturo * 30.4 * umasMod40;
-            
-            // Costo mensual de Modalidad 40 (11.166% es el porcentaje aproximado)
-            // Fórmula real: Salario Base * 11.166%
-            const porcentajeCuota = 0.11166;
-            
-            // Array para guardar los costos anuales con inflación
+
+            const añosHastaRenuncia = Math.max(0, edadDejaTrabajar - edadActual);
+            const añosHastaInicioMod40 = Math.max(0, edadInicioMod40 - edadActual);
+            const añosHuecoSinCotizar = Math.max(0, edadInicioMod40 - edadDejaTrabajar);
+
+            // Se sigue acumulando semanas mientras continúe trabajando hasta la edad de renuncia
+            const semanasActuales = datosCliente.semanasCotizadas;
+            const semanasPorSeguirCotizando = Math.floor(añosHastaRenuncia * 52);
+
+            // UMA al inicio real de Modalidad 40
+            const umaDiarioFuturo = umaDiarioActual * Math.pow(1 + inflacion, añosHastaInicioMod40);
+            const salarioBaseMod40Diario = umaDiarioFuturo * umasMod40;
+            const salarioBaseMod40 = diarioAMensual(salarioBaseMod40Diario);
+
+            const anioInicioModalidad = new Date().getFullYear() + añosHastaInicioMod40;
+            const porcentajeCuota = obtenerPorcentajeModalidad40(anioInicioModalidad);
+
+            const aniosRetroactivosAplicables = considerarRetroactivo
+                ? Math.min(aniosRetroactivosSolicitados, añosHuecoSinCotizar)
+                : 0;
+            const semanasRetroactivas = Math.floor(aniosRetroactivosAplicables * 52);
+            const costoRetroactivo = salarioBaseMod40 * porcentajeCuota * 12 * aniosRetroactivosAplicables;
+
             let costosPorAño = [];
-            let costoTotal = 0;
-            
+            let costoTotal = costoRetroactivo;
+
             for (let año = 0; año < aniosPagarMod40; año++) {
                 const umaAjustada = umaDiarioFuturo * Math.pow(1 + inflacion, año);
-                const salarioAjustado = umaAjustada * 30.4 * umasMod40;
+                const salarioAjustadoDiario = umaAjustada * umasMod40;
+                const salarioAjustado = diarioAMensual(salarioAjustadoDiario);
                 const cuotaMensual = salarioAjustado * porcentajeCuota;
                 const cuotaAnual = cuotaMensual * 12;
-                
+
                 costosPorAño.push({
                     año: año + 1,
+                    anioCalendario: anioInicioModalidad + año,
                     umasDiarias: umaAjustada.toFixed(2),
+                    salarioBaseDiario: salarioAjustadoDiario,
                     salarioBase: salarioAjustado,
                     cuotaMensual: cuotaMensual,
                     cuotaAnual: cuotaAnual
                 });
-                
+
                 costoTotal += cuotaAnual;
             }
-            
-            // Semanas que se agregarán
-            const semanasActuales = datosCliente.semanasCotizadas;
-            const semanasAdicionales = aniosPagarMod40 * 52;
-            const semanasTotales = semanasActuales + semanasAdicionales;
-            
-            // Calcular pensión sin Modalidad 40
+
+            const semanasAdicionales = (aniosPagarMod40 * 52) + semanasRetroactivas;
+            const semanasSinModalidad = semanasActuales + semanasPorSeguirCotizando;
+            const semanasTotales = semanasSinModalidad + semanasAdicionales;
+
             const salarioPromedioActual = datosCliente.promedioSalarial;
+
             let porcentajeSinMod40 = 0.80;
-            if (semanasActuales >= 500) {
-                const semanasExtra = semanasActuales - 500;
+            if (semanasSinModalidad >= 500) {
+                const semanasExtra = semanasSinModalidad - 500;
                 porcentajeSinMod40 += Math.floor(semanasExtra / 52) * 0.0124;
                 porcentajeSinMod40 = Math.min(porcentajeSinMod40, 1.0);
             }
-            const pensionSinModalidad = salarioPromedioActual * porcentajeSinMod40;
-            
-            // Calcular pensión con Modalidad 40
-            // El promedio se calcula con los últimos 5 años (260 semanas)
-            // Si paga 5 años de Mod40, esos 5 años (260 semanas) serán su nuevo promedio
+            const pensionSinModalidadCalculada = salarioPromedioActual * porcentajeSinMod40;
+            const pensionSinModalidad = aplicarPensionMinimaGarantizada(pensionSinModalidadCalculada, semanasSinModalidad);
+
             const nuevoPromedio = salarioBaseMod40;
-            
             let porcentajeConMod40 = 0.80;
             if (semanasTotales >= 500) {
                 const semanasExtra = semanasTotales - 500;
                 porcentajeConMod40 += Math.floor(semanasExtra / 52) * 0.0124;
                 porcentajeConMod40 = Math.min(porcentajeConMod40, 1.0);
             }
-            const pensionConModalidad = nuevoPromedio * porcentajeConMod40;
-            
-            // Diferencia mensual
+            const pensionConModalidadCalculada = nuevoPromedio * porcentajeConMod40;
+            const pensionConModalidad = aplicarPensionMinimaGarantizada(pensionConModalidadCalculada, semanasTotales);
+
+            const pensionMinimaGarantizada = obtenerPensionMinimaGarantizadaMensual();
             const diferenciaMensual = pensionConModalidad - pensionSinModalidad;
             const diferenciaAnual = diferenciaMensual * 12;
-            
-            // Años para recuperar inversión
             const añosRecuperacion = diferenciaAnual > 0 ? costoTotal / diferenciaAnual : 999;
-            
-            // Beneficio vitalicio (hasta esperanza de vida)
+
             const edadRetiro = 65;
             const añosDeVidaDespuesRetiro = datosCliente.esperanzaVida - edadRetiro;
             const beneficioVitalicio = diferenciaMensual * 12 * añosDeVidaDespuesRetiro;
-            
-            // ROI
-            const roi = ((beneficioVitalicio / costoTotal) - 1) * 100;
-            
-            // Escenarios con diferentes UMAs
+            const roi = ((beneficioVitalicio / Math.max(1, costoTotal)) - 1) * 100;
+
             const escenarios = [
-                {
-                    nombre: 'Conservador (10 UMAs)',
-                    umas: 10,
-                    descripcion: 'Menor inversión, menor beneficio'
-                },
-                {
-                    nombre: 'Moderado (17 UMAs)',
-                    umas: 17,
-                    descripcion: 'Balance entre inversión y beneficio'
-                },
-                {
-                    nombre: 'Agresivo (25 UMAs)',
-                    umas: 25,
-                    descripcion: 'Máxima inversión, máximo beneficio'
-                }
+                { nombre: 'Conservador (10 UMAs)', umas: 10, descripcion: 'Menor inversión, menor beneficio' },
+                { nombre: 'Moderado (17 UMAs)', umas: 17, descripcion: 'Balance entre inversión y beneficio' },
+                { nombre: 'Agresivo (25 UMAs)', umas: 25, descripcion: 'Máxima inversión, máximo beneficio' }
             ];
-            
+
             const escenariosDetallados = escenarios.map(esc => {
-                const salarioBaseEsc = umaDiarioFuturo * 30.4 * esc.umas;
-                let costoTotalEsc = 0;
-                
+                const salarioBaseEsc = diarioAMensual(umaDiarioFuturo * esc.umas);
+                let costoTotalEsc = costoRetroactivo;
+
                 for (let año = 0; año < aniosPagarMod40; año++) {
                     const umaAjustada = umaDiarioFuturo * Math.pow(1 + inflacion, año);
-                    const salarioAjustado = umaAjustada * 30.4 * esc.umas;
+                    const salarioAjustado = diarioAMensual(umaAjustada * esc.umas);
                     const cuotaMensual = salarioAjustado * porcentajeCuota;
                     costoTotalEsc += cuotaMensual * 12;
                 }
-                
-                const pensionConEsc = salarioBaseEsc * porcentajeConMod40;
+
+                const pensionConEscCalculada = salarioBaseEsc * porcentajeConMod40;
+                const pensionConEsc = aplicarPensionMinimaGarantizada(pensionConEscCalculada, semanasTotales);
                 const diferenciaEsc = pensionConEsc - pensionSinModalidad;
                 const beneficioVitalicioEsc = diferenciaEsc * 12 * añosDeVidaDespuesRetiro;
-                const roiEsc = ((beneficioVitalicioEsc / costoTotalEsc) - 1) * 100;
-                
+                const roiEsc = ((beneficioVitalicioEsc / Math.max(1, costoTotalEsc)) - 1) * 100;
+
                 return {
                     nombre: esc.nombre,
                     descripcion: esc.descripcion,
@@ -945,22 +1079,35 @@
                     añosRecuperacion: diferenciaEsc * 12 > 0 ? costoTotalEsc / (diferenciaEsc * 12) : 999
                 };
             });
-            
+
             return {
                 esRecomendable: añosRecuperacion < 10 && edadActual < 60 && roi > 0,
                 edadActual: edadActual,
                 edadDejaTrabajar: edadDejaTrabajar,
-                añosHastaDejarTrabajar: añosHastaDejarTrabajar,
+                edadInicioMod40: edadInicioMod40,
+                añosHastaDejarTrabajar: añosHastaRenuncia,
+                añosHastaInicioMod40: añosHastaInicioMod40,
+                añosHuecoSinCotizar: añosHuecoSinCotizar,
+                aniosRetroactivosAplicables: aniosRetroactivosAplicables,
+                costoRetroactivo: costoRetroactivo,
                 semanasActuales: semanasActuales,
+                semanasPorSeguirCotizando: semanasPorSeguirCotizando,
+                semanasRetroactivas: semanasRetroactivas,
+                semanasSinModalidad: semanasSinModalidad,
                 semanasAdicionales: semanasAdicionales,
                 semanasTotales: semanasTotales,
                 aniosPagarMod40: aniosPagarMod40,
+                porcentajeCuotaAplicado: porcentajeCuota,
                 umasMod40: umasMod40,
                 umaDiarioActual: umaDiarioActual,
                 umaDiarioFuturo: umaDiarioFuturo,
+                salarioBaseMod40Diario: salarioBaseMod40Diario,
                 salarioBaseMod40: salarioBaseMod40,
                 costosPorAño: costosPorAño,
                 costoTotal: costoTotal,
+                pensionMinimaGarantizada: pensionMinimaGarantizada,
+                pensionSinModalidadCalculada: pensionSinModalidadCalculada,
+                pensionConModalidadCalculada: pensionConModalidadCalculada,
                 pensionSinModalidad: pensionSinModalidad,
                 pensionConModalidad: pensionConModalidad,
                 diferenciaMensual: diferenciaMensual,
@@ -1022,12 +1169,16 @@
                     titulo: 'Recomendación Principal',
                     mensaje: 'Con tus semanas cotizadas, te recomendamos pensionarte bajo Ley 73 para obtener una pensión vitalicia garantizada.'
                 });
-            } else if (datosCliente.semanasCotizadas < 1250) {
+            } else {
+                const añosFaltantes = Math.max(0, 65 - datosCliente.edad);
+                const semanasMinimasLey97 = obtenerSemanasMinimasLey97(new Date().getFullYear() + añosFaltantes);
+                if (datosCliente.semanasCotizadas < semanasMinimasLey97) {
                 recomendaciones.push({
                     tipo: 'warning',
                     titulo: 'Acción Requerida',
-                    mensaje: `Necesitas ${1250 - datosCliente.semanasCotizadas} semanas más para cumplir el mínimo de Ley 97. Considera la Continuación Voluntaria.`
+                    mensaje: `Necesitas ${semanasMinimasLey97 - datosCliente.semanasCotizadas} semanas más para cumplir el mínimo estimado de Ley 97 (${semanasMinimasLey97} semanas). Considera la Continuación Voluntaria.`
                 });
+                }
             }
             
             // Ahorro voluntario
@@ -1148,6 +1299,9 @@
 
                 <div class="info-box">
                     <strong>Porcentaje de Pensión:</strong> ${ley73.porcentajePension}% de tu promedio salarial<br>
+                    <strong>Promedio salarial diario (capturado):</strong> ${formatCurrency(ley73.salarioPromedioDiario)}<br>
+                    <strong>Promedio salarial topado diario (25 UMA):</strong> ${formatCurrency(ley73.salarioPromedioTopadoDiario)}<br>
+                    <strong>Promedio salarial topado mensual (referencia):</strong> ${formatCurrency(ley73.salarioPromedioTopado)}<br>
                     <strong>Pensión Base (65 años):</strong> ${formatCurrency(ley73.pensionMensual65)}<br>
                     <strong>Asignaciones Familiares:</strong> ${formatCurrency(ley73.asignacionFamiliar)} (${ley73.porcentajeAsignacion}%)
                     ${ley73.detalleAsignaciones.conyuge ? '<br>  ✓ Cónyuge: 15%' : ''}
@@ -1193,10 +1347,10 @@
                 
                 ${ley97.cumpleRequisitos 
                     ? `<div class="alert alert-success">
-                        ✅ Cumples/Cumplirás con los requisitos mínimos (1,250 semanas cotizadas)
+                        ✅ Cumples/Cumplirás con los requisitos mínimos estimados (${formatNumber(ley97.semanasMinimas)} semanas cotizadas)
                        </div>`
                     : `<div class="alert alert-warning">
-                        ⚠️ Te faltan ${ley97.semanasFaltantes} semanas para cumplir el requisito mínimo
+                        ⚠️ Te faltan ${ley97.semanasFaltantes} semanas para cumplir el requisito mínimo estimado de ${formatNumber(ley97.semanasMinimas)} semanas
                        </div>`
                 }
 
@@ -1270,16 +1424,21 @@
                     <div class="info-box">
                         <strong>📅 Cronología</strong><br>
                         Edad actual: ${mod40.edadActual} años<br>
-                        Dejará de trabajar a los: ${mod40.edadDejaTrabajar} años<br>
-                        Tiempo restante: ${mod40.añosHastaDejarTrabajar} años<br>
-                        Pagará Modalidad 40: ${mod40.aniosPagarMod40} años
+                        Renuncia/deja de cotizar a los: ${mod40.edadDejaTrabajar} años<br>
+                        Inicia Modalidad 40 a los: ${mod40.edadInicioMod40} años<br>
+                        Tiempo hasta renuncia: ${mod40.añosHastaDejarTrabajar} años<br>
+                        Tiempo hasta iniciar Modalidad 40: ${mod40.añosHastaInicioMod40} años<br>
+                        Pagará Modalidad 40: ${mod40.aniosPagarMod40} años<br>
+                        Retroactivo aplicado: ${mod40.aniosRetroactivosAplicables.toFixed(1)} años<br>
+                        Cuota aplicada al inicio: ${(mod40.porcentajeCuotaAplicado * 100).toFixed(3)}%
                     </div>
                     <div class="info-box">
                         <strong>💰 Base de Cotización</strong><br>
                         UMA diario actual: $${mod40.umaDiarioActual.toFixed(2)}<br>
                         UMA futuro (con inflación): $${mod40.umaDiarioFuturo.toFixed(2)}<br>
                         UMAs a cotizar: ${mod40.umasMod40}<br>
-                        Salario base: <span class="value-highlight">${formatCurrency(mod40.salarioBaseMod40)}</span>
+                        Salario base diario: <span class="value-highlight">${formatCurrency(mod40.salarioBaseMod40Diario)}</span><br>
+                        Salario base mensual (referencia): <span class="value-highlight">${formatCurrency(mod40.salarioBaseMod40)}</span>
                     </div>
                 </div>
 
@@ -1288,6 +1447,7 @@
                     <thead>
                         <tr>
                             <th>Año</th>
+                            <th>Año calendario</th>
                             <th>UMA Diario</th>
                             <th>Salario Base</th>
                             <th>Cuota Mensual</th>
@@ -1298,6 +1458,7 @@
                         ${mod40.costosPorAño.map(c => `
                             <tr>
                                 <td>Año ${c.año}</td>
+                                <td>${c.anioCalendario}</td>
                                 <td>$${c.umasDiarias}</td>
                                 <td>${formatCurrency(c.salarioBase)}</td>
                                 <td>${formatCurrency(c.cuotaMensual)}</td>
@@ -1305,7 +1466,7 @@
                             </tr>
                         `).join('')}
                         <tr style="background: var(--principal-light); font-weight: bold;">
-                            <td colspan="4">INVERSIÓN TOTAL</td>
+                            <td colspan="5">INVERSIÓN TOTAL</td>
                             <td class="value-highlight">${formatCurrency(mod40.costoTotal)}</td>
                         </tr>
                     </tbody>
@@ -1315,13 +1476,16 @@
                     <div class="info-box">
                         <strong>📊 Situación de Semanas</strong><br>
                         Semanas actuales: ${formatNumber(mod40.semanasActuales)}<br>
-                        Semanas adicionales: ${formatNumber(mod40.semanasAdicionales)}<br>
-                        <span class="value-highlight">Total: ${formatNumber(mod40.semanasTotales)} semanas</span>
+                        Semanas por seguir cotizando hasta renuncia: ${formatNumber(mod40.semanasPorSeguirCotizando)}<br>
+                        Semanas retroactivas: ${formatNumber(mod40.semanasRetroactivas)}<br>
+                        Semanas adicionales (Mod40+retro): ${formatNumber(mod40.semanasAdicionales)}<br>
+                        <span class="value-highlight">Total final: ${formatNumber(mod40.semanasTotales)} semanas</span>
                     </div>
                     <div class="info-box">
                         <strong>💎 Beneficio Mensual</strong><br>
-                        Sin Modalidad 40: ${formatCurrency(mod40.pensionSinModalidad)}<br>
-                        Con Modalidad 40: ${formatCurrency(mod40.pensionConModalidad)}<br>
+                        Pensión mínima garantizada (referencia): ${formatCurrency(mod40.pensionMinimaGarantizada)}<br>
+                        Sin Modalidad 40: ${formatCurrency(mod40.pensionSinModalidad)} (cálculo puro: ${formatCurrency(mod40.pensionSinModalidadCalculada)})<br>
+                        Con Modalidad 40: ${formatCurrency(mod40.pensionConModalidad)} (cálculo puro: ${formatCurrency(mod40.pensionConModalidadCalculada)})<br>
                         <span class="value-highlight">Incremento: ${formatCurrency(mod40.diferenciaMensual)}/mes</span>
                     </div>
                 </div>
@@ -1373,6 +1537,7 @@
                     <h3>📌 Recomendación Profesional</h3>
                     <ul>
                         <li><strong>Inversión Total:</strong> ${formatCurrency(mod40.costoTotal)} durante ${mod40.aniosPagarMod40} años</li>
+                        <li><strong>Costo retroactivo considerado:</strong> ${formatCurrency(mod40.costoRetroactivo)}</li>
                         <li><strong>Beneficio Vitalicio:</strong> ${formatCurrency(mod40.beneficioVitalicio)} adicionales</li>
                         <li><strong>Retorno:</strong> ${mod40.roi > 0 ? `${mod40.roi.toFixed(0)}% sobre tu inversión` : 'No favorable'}</li>
                         <li><strong>Tiempo de Recuperación:</strong> ${mod40.añosRecuperacion < 999 ? `${mod40.añosRecuperacion.toFixed(1)} años después de tu retiro` : 'No se recupera'}</li>
@@ -1503,7 +1668,7 @@
                         <tr>
                             <td><strong>Requisito Mínimo</strong></td>
                             <td>500 semanas</td>
-                            <td>1,250 semanas</td>
+                            <td>${formatNumber(resultados.ley97.semanasMinimas)} semanas</td>
                         </tr>
                     </tbody>
                 </table>
